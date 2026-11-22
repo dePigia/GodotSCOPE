@@ -1,7 +1,10 @@
 @tool
 extends VBoxContainer
 
+##
 
+
+## Signal that is emitted when the cursor is moved
 signal cursor_changed(index: int)
 
 

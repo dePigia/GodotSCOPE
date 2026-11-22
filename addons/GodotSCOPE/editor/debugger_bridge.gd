@@ -22,7 +22,7 @@ func _setup_session(session_id: int) -> void:
 
     session.started.connect(_panel_instance.begin_run)
     session.stopped.connect(_panel_instance.end_run)
-    session.breaked.connect(func(_can_debug: bool) -> void: _panel_instance.on_breaked())
+    session.breaked.connect(func(_can_debug: bool) -> void: _panel_instance.on_paused())
     session.continued.connect(_panel_instance.on_continued)
 
 

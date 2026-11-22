@@ -1,8 +1,13 @@
 @tool
 extends Tree
 
+##
 
+
+## Signal that is emitted when a property is enabled or disabled
 signal watch_toggled(index: int, enabled: bool)
+
+## Signal that is emitted when a property is removed
 signal watch_removed(index: int)
 
 
