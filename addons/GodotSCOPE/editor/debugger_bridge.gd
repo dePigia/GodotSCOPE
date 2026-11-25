@@ -37,7 +37,7 @@ func _capture(message: String, data: Array, session_id: int) -> bool:
         PROTOCOL.MSG_ALARM:
             _panel_instance.add_alarm(data[0], data[1])
             return true
-    
+
     return false
 
 
@@ -49,5 +49,5 @@ func _send_config(session_id: int) -> void:
 
 func _send_config_to_all() -> void:
     for i in get_sessions():
-        if i.is_active(): 
+        if i.is_active():
             i.send_message(PROTOCOL.MSG_CONFIG, _panel_instance.build_config())

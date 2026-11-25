@@ -44,7 +44,7 @@ func _exit_tree() -> void:
 		_panel_instance = null
 
 
-## Make the plugin panel in the main screen 
+## Make the plugin panel in the main screen
 func _has_main_screen() -> bool:
 	return true
 

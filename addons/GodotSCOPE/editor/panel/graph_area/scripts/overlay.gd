@@ -39,16 +39,16 @@ func set_markers(ratios: PackedFloat32Array, tips: PackedStringArray) -> void:
         marker.mouse_filter = Control.MOUSE_FILTER_PASS
         add_child(marker)
         _marker_nodes.append(marker)
-    
+
     while _marker_nodes.size() > ratios.size():
         var extra: ColorRect = _marker_nodes.pop_back()
 
         remove_child(extra)
         extra.queue_free()
-    
+
     for i in ratios.size():
         _marker_nodes[i].tooltip_text = tips[i] if i < tips.size() else ""
-    
+
     _layout()
 
 
@@ -59,17 +59,17 @@ func _gui_input(event: InputEvent) -> void:
         mouse_x = event.position.x
     elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
         mouse_x = event.position.x
-    
+
     if mouse_x < 0.0 or size.x < 1.0:
         return
-    
+
     scrubbed.emit(clampf(mouse_x / size.x, 0.0, 1.0))
 
 
 func _layout() -> void:
     if _cursor_line == null:
         return
-    
+
     _cursor_line.visible = _cursor_ratio >= 0.0
     _cursor_line.size.y = size.y
     _cursor_line.size.x = CURSOR_SIZE

@@ -31,7 +31,7 @@ func open(names: Array, preselect: int = -1) -> void:
 
     if names.size() > 0:
         _property_option.select(preselect if preselect >= 0 else names.size() - 1)
-    
+
     popup_centered()
 
 
@@ -39,5 +39,5 @@ func _on_confirmed() -> void:
     var series: int = _property_option.selected
     if series < 0:
         return
-    
+
     rule_confirmed.emit(series, PROTOCOL.OPERATORS[_operator_option.selected], _value_spin.value, ACTIONS[_action_option.selected])

@@ -55,23 +55,23 @@ func _ready() -> void:
 	## Connect the button to add an alarm to the _on_add_alarm_button_pressed() function
 	add_alarm_button.pressed.connect(_on_add_alarm_button_pressed)
 
-	## Connect the change hystory button to the _go_live() function
+	## Connect the change_hystory button to the _go_live() function
 	history_button.pressed.connect(_go_live)
 
-	## Connect the watch toggled signal to the _on_watch_toggled() function
+	## Connect the watch_toggled signal to the _on_watch_toggled() function
 	tree.watch_toggled.connect(_on_watch_toggled)
 
-	## Connect the watch removed signal to the _on_watch_removed() function
+	## Connect the watch_removed signal to the _on_watch_removed() function
 	tree.watch_removed.connect(_on_watch_removed)
 
-	## Connect the cursor changed signal to the _on_cursor_changed() function 
+	## Connect the cursor_changed signal to the _on_cursor_changed() function
 	graph.cursor_changed.connect(_on_cursor_changed)
 
 	## Changes the split offset of the HSplitContainer based on the previously saved value
 	var settings: EditorSettings = EditorInterface.get_editor_settings()
 	split.split_offset = int(settings.get_project_metadata(SETTING_SECTION, SETTING_SPLIT, 0))
 
-	## Connect the drag ended signal to the _on_split_drag_ended() function 
+	## Connect the drag_ended signal to the _on_split_drag_ended() function
 	split.drag_ended.connect(_on_split_drag_ended)
 
 
@@ -104,7 +104,7 @@ func on_paused() -> void:
 		graph.show_cursor_at(last)
 
 		_update_tree_values()
-	
+
 	_update_label()
 
 
@@ -125,14 +125,14 @@ func build_config() -> Array:
 	var r: Array = []
 	for i in rules.size():
 		r.append([i, rules[i].series, rules[i].op, rules[i].value, rules[i].action])
-	
+
 	return [_check_every_n, w, r]
 
 
 ## Adds a rule to the configuration and emit the config changed signal
 func add_rule(series: int, op: String, value: float, action: String = "pause") -> void:
 	rules.append({"series": series, "op": op, "value": value, "action": action})
-	
+
 	config_changed.emit()
 
 
@@ -154,18 +154,16 @@ func add_alarm(_rule_id: int, frame: int) -> void:
 ## Remove all the rules and emit the config changed signal
 func clear_rules() -> void:
 	rules.clear()
-	
+
 	config_changed.emit()
 
 
-## Called when the button add property is clicked
 ## Opens the godot node selector in the scene currently open in the editor
 ## When the node is selected, it calls the _on_node_picked() function, passing the path of the selected node
 func _pick_node() -> void:
 	EditorInterface.popup_node_selector(_on_node_picked)
 
 
-## Called when the _pick_node() function selects the node of the property wanted to monitor
 ## Saves the node, the class and the path on some variables
 ## Opens the godot property selector based on the node, allowing you to choose from the available properties
 ## Then calls the _on_prop_picked() function, passing the property selected
@@ -173,29 +171,28 @@ func _on_node_picked(path) -> void:
 	var node_path: NodePath = NodePath(path)
 	if node_path.is_empty():
 		return
-	
+
 	var root := EditorInterface.get_edited_scene_root()
 	if root == null:
 		return
-	
+
 	var node := root.get_node_or_null(node_path)
 	if node == null:
 		return
-	
+
 	_picked_path = str(root.get_path_to(node))
 	_picked_class = node.get_class()
 
 	EditorInterface.popup_property_selector(node, _on_prop_picked, PROPERTY_TYPES)
 
 
-## Called when the _on_node_picked() function selects the property wanted to monitor
 ## Take the property picked, remove the ":" prefix and reuturns the result of _split_components() function
 ## Then check if in the prop is in the watch, if not then will add it and calls _on_watches_changed() function
 func _on_prop_picked(prop) -> void:
 	var prop_path: String = str(NodePath(prop)).trim_prefix(":")
 	if prop_path.is_empty():
 		return
-	
+
 	var root: Node = EditorInterface.get_edited_scene_root()
 	var node: Node = root.get_node_or_null(_picked_path) if root else null
 
@@ -204,18 +201,21 @@ func _on_prop_picked(prop) -> void:
 	for i in _split_components(node, prop_path):
 		if _has_swatch(_picked_path, i):
 			continue
-		
+
 		watches.append({"path": _picked_path, "prop": i, "class": _picked_class, "enabled": true})
 		added = true
-	
+
 	if added:
 		_on_watches_changed()
 
 
+## Called in the for of the _on_prop_picked() function
+## Take the propery picked, and if the property is a Vector2, Vector3, or a Color, it breaks it down into individual properties
+## It then returns an array containing the property or the separate properties
 func _split_components(node: Node, prop_path: String) -> Array[String]:
 	if node == null:
 		return [prop_path]
-	
+
 	match typeof(node.get_indexed(prop_path)):
 		TYPE_VECTOR2:
 			return [prop_path + ":x", prop_path + ":y"]
@@ -227,6 +227,7 @@ func _split_components(node: Node, prop_path: String) -> Array[String]:
 	return [prop_path]
 
 
+## Function that checks if in the watch theres already the property
 func _has_swatch(path: String, prop: String) -> bool:
 	for i in watches:
 		if i.path == path and i.prop == prop:
@@ -235,6 +236,7 @@ func _has_swatch(path: String, prop: String) -> bool:
 	return false
 
 
+## Calls all the functions to change the graphs and the tree, then emit the config_changed signal
 func _on_watches_changed() -> void:
 	_rebuild_graph()
 	_refresh_tree.call_deferred()
@@ -242,18 +244,19 @@ func _on_watches_changed() -> void:
 	config_changed.emit()
 
 
+## Change the enabled status of the property watched, and change if the is visible or not
 func _on_watch_toggled(index: int, enabled: bool) -> void:
 	if index < 0 or index >= watches.size():
 		return
-	
+
 	watches[index]["enabled"] = enabled
 	graph.set_lane_visible(index, enabled)
 
-
+## Removes the property on the watch, than changes the rules and calls the _on_watches_changed() function
 func _on_watch_removed(index: int) -> void:
 	if index < 0 or index >= watches.size():
 		return
-	
+
 	watches.remove_at(index)
 
 	var kept: Array[Dictionary] = []
@@ -262,23 +265,38 @@ func _on_watch_removed(index: int) -> void:
 			continue
 		if i.series > index:
 			i.series -= 1
-		
+
 		kept.append(i)
-	
+
 	rules = kept
 	_on_watches_changed()
 
 
+## Recreate the tree screen and change their values
 func _refresh_tree() -> void:
 	tree.set_watches(watches)
 
 	_update_tree_values()
 
 
+## Changes every value of the tree rows in base of the cursor position or the last one if is 'live'
+func _update_tree_values() -> void:
+	var count: int = store.count()
+	if count == 0:
+		return
+
+	var index: int = count - 1 if _cursor_index < 0 else mini(_cursor_index, count - 1)
+	for i in mini(watches.size(), store.series.size()):
+		var value: float = store.series[i][index]
+		tree.set_value(i, "-" if is_nan(value) else str(snappedf(value, 0.01)))
+
+
+## Saves the position of of the HSplitContainer
 func _on_split_drag_ended() -> void:
 	EditorInterface.get_editor_settings().set_project_metadata(SETTING_SECTION, SETTING_SPLIT, split.split_offset)
 
 
+## Reset the store, returns the cursor to 'live' position, recreate the lanes and reapplies visibility based on the "enabled" setting
 func _rebuild_graph() -> void:
 	store.reset(watches.size())
 	_cursor_index = -1
@@ -290,21 +308,13 @@ func _rebuild_graph() -> void:
 		graph.set_lane_visible(i, watches[i].get("enabled", true))
 
 
-func _update_tree_values() -> void:
-	var count: int = store.count()
-	if count == 0:
-		return
-	
-	var index: int = count - 1 if _cursor_index < 0 else mini(_cursor_index, count - 1)
-	for i in mini(watches.size(), store.series.size()):
-		var value: float = store.series[i][index]
-		tree.set_value(i, "-" if is_nan(value) else str(snappedf(value, 0.01)))
-
-
+## Returns the graph to 'live' position
 func _go_live() -> void:
 	graph.go_live()
 
 
+## Change the position of the cursro when is moved
+## Then calls the _update_tree_values() and _update_label() functions
 func _on_cursor_changed(index: int) -> void:
 	_cursor_index = index
 	_live = index < 0
@@ -313,6 +323,7 @@ func _on_cursor_changed(index: int) -> void:
 	_update_label()
 
 
+## Changes the hystory_label text and visible based on the plugin’s status
 func _update_label() -> void:
 	if not _running:
 		history_label.text = "STOPPED"
@@ -322,23 +333,26 @@ func _update_label() -> void:
 		history_label.text = "LIVE"
 	else:
 		history_label.text = "HISTORY"
-	
+
 	history_button.visible = not _live
 
 
+## When the add_alarm button is pressed checks if the watch is empty
+## If not, opens the alarm_dialog confirmationdialog and connects the rule_confirmed signal with the function add_rule
 func _on_add_alarm_button_pressed() -> void:
 	if watches.is_empty():
 		EditorInterface.get_editor_toaster().push_toast("Add a property first.", EditorToaster.SEVERITY_WARNING)
 		return
-	
+
 	if _alarm_dialog == null:
 		_alarm_dialog = ALARM_DIALOG.instantiate()
 		add_child(_alarm_dialog)
 
 		_alarm_dialog.rule_confirmed.connect(add_rule)
-	
-	_alarm_dialog.open(_watch_names())
-	
 
+	_alarm_dialog.open(_watch_names())
+
+
+## Return the names of the propery_path e property in the watch array
 func _watch_names() -> Array:
 	return watches.map(func(w) -> String: return "%s.%s" % [w.path, w.prop])

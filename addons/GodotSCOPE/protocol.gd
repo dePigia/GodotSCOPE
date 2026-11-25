@@ -21,6 +21,8 @@ const OPERATOR_LABELS: Array[String] = [
 	"is above (>)",
 ]
 
+const COLORS: Array[Color] = [Color("378ADD"), Color("BA7517"), Color("1D9E75"), Color("D4537E")]
+
 
 ## Function when the alarm starts to compare the value and the limit
 static func compare(value: float, op: String, limit: float) -> bool:
@@ -35,5 +37,5 @@ static func compare(value: float, op: String, limit: float) -> bool:
             return value >= limit
         ">":
             return value > limit
-    
+
     return false

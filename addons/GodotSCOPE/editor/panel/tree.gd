@@ -11,7 +11,7 @@ signal watch_toggled(index: int, enabled: bool)
 signal watch_removed(index: int)
 
 
-const COLORS: Array[Color] = [Color("378ADD"), Color("BA7517"), Color("1D9E75"), Color("D4537E")]
+const PROTOCOL: Script = preload("res://addons/GodotSCOPE/protocol.gd")
 
 const COL_NAME: int = 0
 const COL_VALUE: int = 1
@@ -57,27 +57,27 @@ func set_watches(watches: Array) -> void:
             var icon: Texture2D = _icon_for(w.get("class", "Node"))
             if icon:
                 group.set_icon(COL_NAME, icon)
-            
+
             group.set_selectable(COL_NAME, false)
             group.set_selectable(COL_VALUE, false)
             group.set_selectable(COL_REMOVE, false)
             groups[w.path] = group
-        
+
         var item: TreeItem = create_item(group)
-        
+
         item.set_cell_mode(COL_NAME, TreeItem.CELL_MODE_CHECK)
         item.set_editable(COL_NAME, true)
         item.set_checked(COL_NAME, w.get("enabled", true))
         item.set_text(COL_NAME, w.prop)
-        item.set_icon(COL_NAME, _swatch(COLORS[i % COLORS.size()]))
+        item.set_icon(COL_NAME, _swatch(PROTOCOL.COLORS[i % PROTOCOL.COLORS.size()]))
         item.set_tooltip_text(COL_NAME, "%s : %s" % [w.path, w.prop])
 
         item.set_text(COL_VALUE, "-")
         item.set_text_alignment(COL_VALUE, HORIZONTAL_ALIGNMENT_RIGHT)
-        
+
         if has_theme_icon("Remove", "EditorIcons"):
             item.add_button(COL_REMOVE, get_theme_icon("Remove", "EditorIcons"), 0, false, "Rimuovi")
-        
+
         item.set_metadata(COL_NAME, i)
         _rows[i] = item
 
@@ -114,12 +114,12 @@ func _icon_for(node_class: String) -> Texture2D:
         if has_theme_icon(current, "EditorIcons"):
             return get_theme_icon(current, "EditorIcons")
         current = ClassDB.get_parent_class(current)
-    
+
     return null
 
 
 func _swatch(color: Color) -> Texture2D:
-    var image := Image.create(12, 12, false, Image.FORMAT_RGBA8)
+    var image: Image = Image.create(12, 12, false, Image.FORMAT_RGBA8)
     image.fill(color)
 
     return ImageTexture.create_from_image(image)

@@ -20,7 +20,7 @@ func _process(_delta: float) -> void:
         orientation = false
     elif (sprite.position.x <= 0.0):
         orientation = true
-    
+
     sprite.position.x += 1.0 if orientation else -1.0
 
     counter += 1 if orientation else -1
