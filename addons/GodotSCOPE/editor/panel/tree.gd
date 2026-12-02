@@ -1,7 +1,7 @@
 @tool
 extends Tree
 
-##
+## This script is used to view and manage the tree of monitored properties
 
 
 ## Signal that is emitted when a property is enabled or disabled
@@ -22,6 +22,7 @@ var _rows: Dictionary = {}
 
 
 func _ready() -> void:
+    ## Sets the three columns, hide the root, select the entire row, show headers, make only the first column expandable
     columns = 3
     hide_root = true
     select_mode = Tree.SELECT_ROW
@@ -35,10 +36,16 @@ func _ready() -> void:
     set_column_expand(COL_REMOVE, false)
     set_column_custom_minimum_width(COL_REMOVE, 32)
 
+    ## Connect the item_edited signal to the _on_item_edited() function
     item_edited.connect(_on_item_edited)
+
+    ## Connect the button_clicked signal to the _on_button_clicked() function
     button_clicked.connect(_on_button_pressed)
 
 
+## Recrate the tree from zero
+## Create the root, include the node type icon, the checkbox, the name, the trash can and a color square
+## Then the watch index is saved in the metadata for that row
 func set_watches(watches: Array) -> void:
     clear()
     _rows.clear()
@@ -82,6 +89,7 @@ func set_watches(watches: Array) -> void:
         _rows[i] = item
 
 
+## Set the text in the “Value” column of that row
 func set_value(index: int, text: String) -> void:
     var item: TreeItem = _rows.get(index)
 
@@ -89,24 +97,34 @@ func set_value(index: int, text: String) -> void:
         item.set_text(COL_VALUE, text)
 
 
+## Function called everytime the property checkbox is changed
+## Calls the _emit_edit() function, passing the property and the column
 func _on_item_edited() -> void:
     _emit_edit(get_edited(), get_edited_column())
 
 
+## Called from the _on_item_edited() function
+## Emits the watch_toggled signal, passing the metadata and the checked value
 func _emit_edit(item: TreeItem, column: int) -> void:
     if item != null and column == COL_NAME:
         watch_toggled.emit(int(item.get_metadata(COL_NAME)), item.is_checked(COL_NAME))
 
 
+## Function called from the button_clicked signal
+## If the property exists, emit the watch_removed signal, for remove the propery on the watch
 func _on_button_pressed(item: TreeItem, column: int, _id: int, _mouse_button: int) -> void:
     if column == COL_REMOVE:
         watch_removed.emit(int(item.get_metadata(COL_NAME)))
 
 
+## Function that returns the name node
+## If the node is a root of the scene, returns "(root of the scene)", else return the name of the node
 func _node_label(path: String) -> String:
     return "(root of the scene)" if path == "." else path
 
 
+## Function that returns the image of the node
+## Checks if there is the node icon, else return the icon of the father's node
 func _icon_for(node_class: String) -> Texture2D:
     var current: String = node_class
 
@@ -118,6 +136,8 @@ func _icon_for(node_class: String) -> Texture2D:
     return null
 
 
+## Function that a colored square image
+## The colored square used is the same of the colored graph
 func _swatch(color: Color) -> Texture2D:
     var image: Image = Image.create(12, 12, false, Image.FORMAT_RGBA8)
     image.fill(color)

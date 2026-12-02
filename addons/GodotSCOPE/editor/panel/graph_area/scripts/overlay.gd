@@ -5,7 +5,7 @@ extends Control
 signal scrubbed(ratio: float)
 
 
-const CURSOR_SIZE: float = 10.0
+const CURSOR_SIZE: float = 3.0
 
 
 @export var marker_color: Color = Color("E24B4A")

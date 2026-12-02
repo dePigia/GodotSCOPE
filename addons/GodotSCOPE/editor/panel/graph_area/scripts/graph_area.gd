@@ -1,7 +1,7 @@
 @tool
 extends VBoxContainer
 
-##
+## This script does as a container for all the graphs
 
 
 ## Signal that is emitted when the cursor is moved
@@ -9,9 +9,7 @@ signal cursor_changed(index: int)
 
 
 const PROTOCOL: Script = preload("res://addons/GodotSCOPE/protocol.gd")
-
-
-@export var lane_scene: PackedScene = preload("res://addons/GodotSCOPE/editor/panel/graph_area/scenes/series_lane.tscn")
+const LANE_SCENE: PackedScene = preload("res://addons/GodotSCOPE/editor/panel/graph_area/scenes/series_lane.tscn")
 
 
 var _store
@@ -24,12 +22,17 @@ var _cursor: int = -1
 
 
 func _ready() -> void:
+    ## Connect the scrubbed signal to the _on_scrubbed() function
     overlay.scrubbed.connect(_on_scrubbed)
+
+    ## Connect the resized signal to the _layout_axis() function
     time_axis.resized.connect(_layout_axis)
 
     _layout_axis()
 
 
+## Function called every time the watch is changed
+## Resets all graphs, creates new ones for each property, saves the database, and refreshes the page
 func set_watches(store, names: Array) -> void:
     _store = store
 
@@ -38,7 +41,7 @@ func set_watches(store, names: Array) -> void:
         i.queue_free()
 
     for i in names.size():
-        var lane: Control = lane_scene.instantiate()
+        var lane: Control = LANE_SCENE.instantiate()
         lanes.add_child(lane)
 
         lane.setup(str(names[i]), PROTOCOL.COLORS[i % PROTOCOL.COLORS.size()], store, i)
@@ -48,6 +51,7 @@ func set_watches(store, names: Array) -> void:
     refresh()
 
 
+## This function is responsible for drawing the lines on the graphs for each batch, and it also draws the alarms on the graphs
 func refresh() -> void:
     if _store == null:
         return
@@ -73,6 +77,7 @@ func refresh() -> void:
     _update_axis(count)
 
 
+## Function that resets the cursor to live, emits cursor_changed signal and calls refresh()
 func go_live() -> void:
     _cursor = -1
 
@@ -80,12 +85,14 @@ func go_live() -> void:
     refresh()
 
 
+## Function that places the cursor on a specific sample and calls refresh() function
 func show_cursor_at(sample_index: int) -> void:
     _cursor = sample_index
 
     refresh()
 
 
+## Function that shows or hides a watch's lane
 func set_lane_visible(index: int, lane_visible: bool) -> void:
     var lanes: Array[Node] = lanes.get_children()
     if index >= 0 and index < lanes.size():
@@ -107,6 +114,7 @@ func _on_scrubbed(ratio: float) -> void:
     refresh()
 
 
+## A function that moves the cursor line and writes the value for the selected sample in each lane
 func _update_cursor(count: int) -> void:
     if count < 1:
         overlay.set_cursor(-1.0)
@@ -121,6 +129,8 @@ func _update_cursor(count: int) -> void:
         lanes[i].show_value(_store.series[i][index])
 
 
+## Function that calculates the total duration of the monitoring
+## Then it writes the time intervals, equally spaced from 0 to the total duration, on the five labels and repositions them
 func _update_axis(count: int) -> void:
     var ticks: float = ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60)
     var total_seconds: float = count * _store.check_every_n / ticks
@@ -132,6 +142,7 @@ func _update_axis(count: int) -> void:
     _layout_axis()
 
 
+## Function that places each label at its exact tick mark
 func _layout_axis() -> void:
     var labels: Array[Node] = time_axis.get_children()
     var steps: float = maxf(labels.size() -1.0, 1.0)
