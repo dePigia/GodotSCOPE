@@ -25,8 +25,8 @@ script = ExtResource("2_f5s1i")
 [node name="CursorLine" type="ColorRect" parent="MarginContainer/Overlay" unique_id=210159664]
 visible = false
 layout_mode = 0
-offset_left = -1157.0
-offset_right = -1147.0
+offset_left = -1153.5
+offset_right = -1150.5
 offset_bottom = 594.0
 
 [node name="TimeAxis" type="Control" parent="." unique_id=101953891]
@@ -40,24 +40,24 @@ offset_bottom = 23.0
 
 [node name="Label2" type="Label" parent="TimeAxis" unique_id=137231570]
 layout_mode = 0
-offset_left = 5.0
-offset_right = 6.0
+offset_left = 287.5
+offset_right = 288.5
 offset_bottom = 23.0
 
 [node name="Label3" type="Label" parent="TimeAxis" unique_id=1055982863]
 layout_mode = 0
-offset_left = 10.0
-offset_right = 11.0
+offset_left = 575.5
+offset_right = 576.5
 offset_bottom = 23.0
 
 [node name="Label4" type="Label" parent="TimeAxis" unique_id=99191396]
 layout_mode = 0
-offset_left = 15.0
-offset_right = 16.0
+offset_left = 863.5
+offset_right = 864.5
 offset_bottom = 23.0
 
 [node name="Label5" type="Label" parent="TimeAxis" unique_id=1955286526]
 layout_mode = 0
-offset_left = 20.0
-offset_right = 21.0
+offset_left = 1151.0
+offset_right = 1152.0
 offset_bottom = 23.0
