@@ -18,7 +18,7 @@ We welcome all contributions aimed at solving problems or adding features.
 - Follow the official [GDScript Style Guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html).
 - Use static typing whenever possible, both for variables and function arguments and return values *(prefer explicit type declarations over type inference when declaring variables if is possible)*.
 - Add comments when they help explain the purpose or behavior of the code.
-- This repository uses pre-commit to automatically run gdlint from [Godot GDScript Toolkit](https://github.com/Scony/godot-gdscript-toolkit) before creating a commit.
+- This repository uses pre-commit to automatically run gdlint from [Godot GDScript Toolkit](https://github.com/Scony/godot-gdscript-toolkit) before creating a commit *(you can watch this video if you have any gdlint problems if your code https://www.youtube.com/watch?v=XVb2JXQJINY)* .
 
 Please make your pull requests as clear and straightforward as possible to make reviewing them easier.
 
