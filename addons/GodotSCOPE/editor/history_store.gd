@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 
-## This script contains the complete history of the values for the monitored properties, which are then displayed in the graphs
+## This script contains the complete history of the values for the monitored properties, which are then displayed in the graphs.
 
 
 var series: Array[PackedFloat32Array] = []
@@ -10,22 +10,22 @@ var check_every_n: int = 1
 var alarms: Array[int] = []
 
 
-## A function that returns the number of samples
+## A function that returns the number of samples.
 func count() -> int:
     return 0 if series.is_empty() else series[0].size()
 
 
-## Function that returns the number of frames starting at the sample index
+## Function that returns the number of frames starting at the sample index.
 func frame_at(sample_index: int) -> int:
     return first_frame + sample_index * check_every_n
 
 
-## Function that returns the sample index based on the frame number
+## Function that returns the sample index based on the frame number.
 func sample_of_frame(frame: int) -> int:
     return int(round((frame - first_frame) / float(check_every_n)))
 
 
-## Function that append to the store a batch
+## Function that append to the store a batch.
 func append_batch(start_frame: int, step: int, n_series: int, flat: PackedFloat32Array) -> void:
     if n_series != series.size() or n_series == 0:
         return
@@ -45,7 +45,7 @@ func append_batch(start_frame: int, step: int, n_series: int, flat: PackedFloat3
             series[j].append(flat[i * n_series + j])
 
 
-## Function that resets all the batches and the alarms
+## Function that resets all the batches and the alarms.
 func reset(n_series: int) -> void:
     series.clear()
 

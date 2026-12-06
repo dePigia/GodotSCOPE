@@ -1,6 +1,8 @@
 @tool
 extends Control
 
+## Script that reads data from the store and draws lines based on their values.
+
 
 @export var line_color: Color = Color("378ADD")
 @export var line_width: float = 1.5
@@ -11,13 +13,7 @@ var store
 var series_index: int = 0
 
 
-func _get_samples() -> PackedFloat32Array:
-    if store == null or series_index >= store.series.size():
-        return PackedFloat32Array()
-
-    return store.series[series_index]
-
-
+## Function called by the queue_redraw method from seies_lane.
 func _draw() -> void:
     if size.x < 1.0 or size.y < 1.0:
         return
@@ -64,6 +60,17 @@ func _draw() -> void:
     _draw_segment(segment)
 
 
+## Function that returns the series from the archive.
+## If the archive is empty or series_index does not exits returns an empty array.
+func _get_samples() -> PackedFloat32Array:
+    if store == null or series_index >= store.series.size():
+        return PackedFloat32Array()
+
+    return store.series[series_index]
+
+
+## Funcion that draws a segment.
+## If there is only one segment, draw a circle, otherwise draw a polyline.
 func _draw_segment(segment: PackedVector2Array) -> void:
     if segment.size() > 1:
         draw_polyline(segment, line_color, line_width, true)

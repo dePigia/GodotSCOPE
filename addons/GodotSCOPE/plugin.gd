@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
 
-## Plugin base code
+## Plugin base code.
 
 
 const AUTOLOAD_NAME: String = "GodotSCOPE"
@@ -14,17 +14,17 @@ var _panel_instance: Control
 var _debugger_bridge: EditorDebuggerPlugin
 
 
-## Add the autoload script when the plugin is enabled
+## Add the autoload script when the plugin is enabled.
 func _enable_plugin() -> void:
 	add_autoload_singleton(AUTOLOAD_NAME, AUTOLOAD_SCRIPT)
 
 
-## Remove the autoload script when the plugin is enabled
+## Remove the autoload script when the plugin is enabled.
 func _disable_plugin() -> void:
 	remove_autoload_singleton(AUTOLOAD_NAME)
 
 
-## Called when entering scene tree
+## Called when entering scene tree.
 func _enter_tree() -> void:
 	_panel_instance = TOOL_PANEL.instantiate()
 	EditorInterface.get_editor_main_screen().add_child(_panel_instance)
@@ -34,7 +34,7 @@ func _enter_tree() -> void:
 	add_debugger_plugin(_debugger_bridge)
 
 
-## Called when exiting scene tree
+## Called when exiting scene tree.
 func _exit_tree() -> void:
 	if _debugger_bridge:
 		remove_debugger_plugin(_debugger_bridge)
@@ -44,22 +44,22 @@ func _exit_tree() -> void:
 		_panel_instance = null
 
 
-## Make the plugin panel in the main screen
+## Make the plugin panel in the main screen.
 func _has_main_screen() -> bool:
 	return true
 
 
-## Change the visible of the panel
+## Change the visible of the panel.
 func _make_visible(visible: bool) -> void:
 	if _panel_instance:
 		_panel_instance.visible = visible
 
 
-## Returns the name displayed on the main screen
+## Returns the name displayed on the main screen.
 func _get_plugin_name() -> String:
 	return "GodotSCOPE"
 
 
-## Returns the icon displayed on the main screen
+## Returns the icon displayed on the main screen.
 func _get_plugin_icon() -> Texture2D:
 	return preload("res://addons/GodotSCOPE/icon/GodotSCOPE-logo-white-3.svg")

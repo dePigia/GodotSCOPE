@@ -1,5 +1,7 @@
 extends Node
 
+## Global autoload script which monitors and stores the values of selected properties while debugging is in progress.
+
 
 const PROTOCOL: Script = preload("res://addons/GodotSCOPE/protocol.gd")
 const BATCH_SAMPLES: int = 10
@@ -18,13 +20,20 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_physics_process(false)
 
+	## The autoload exit if the build is not in debug mode
 	if not EngineDebugger.is_active():
 		return
 
+	## Register ‘_on_message()’ function as the receiver for messages on the channel.
 	EngineDebugger.register_message_capture(PROTOCOL.CHANNEL, _on_message)
+
+	## Send 'initialize' as the debug start message.
 	EngineDebugger.send_message(PROTOCOL.MSG_INITIALIZE, [])
 
 
+## It reads every tick from the engine, checks the values of the selected properties.
+## Saves them to the _batch variable and checks for any alarms.
+## Then, if _batch is greater than 10, calls the _flush() function.
 func _physics_process(_delta: float) -> void:
 	var frame: int = Engine.get_physics_frames()
 	if frame % _check_every_n != 0:
@@ -46,6 +55,8 @@ func _physics_process(_delta: float) -> void:
 		_flush()
 
 
+## Function called every time a new message is received.
+## If the message is of type ‘PROTOCOL.CONFIG’, call the _apply_config() function and return true.
 func _on_message(message: String, data: Array) -> bool:
 	if message == PROTOCOL.CONFIG:
 		_apply_config(data)
@@ -54,6 +65,7 @@ func _on_message(message: String, data: Array) -> bool:
 	return false
 
 
+## Function that applies the received configuration.
 func _apply_config(data: Array) -> void:
 	_check_every_n = maxi(1, int(data[0]))
 	_watches.clear()
@@ -71,6 +83,7 @@ func _apply_config(data: Array) -> void:
 	set_physics_process(not _watches.is_empty())
 
 
+## Function that reads the values of a watch.
 func _read(watches: Dictionary) -> float:
 	var node = watches.node
 	if not is_instance_valid(node):
@@ -90,6 +103,8 @@ func _read(watches: Dictionary) -> float:
 	return NAN
 
 
+## Function that finds the node by its path.
+## If the path begins with “/”, it is the root node of the scene. Otherwise, it returns the node in the current scene.
 func _resolve(path: String) -> Node:
 	if path.begins_with("/"):
 		return get_node_or_null(path)
@@ -99,6 +114,7 @@ func _resolve(path: String) -> Node:
 	return scene.get_node_or_null(path) if scene else null
 
 
+## Function that checks the values of each property alarm.
 func _check_rules(values: PackedFloat32Array, frame: int) -> void:
 	for i in _rules:
 		var series: int = i.series
@@ -119,6 +135,9 @@ func _check_rules(values: PackedFloat32Array, frame: int) -> void:
 		i.active = hit
 
 
+## Function that sends the current batch to be stored.
+## If the batch is not empty, send a message of type ‘PROTOCOL.MSG_BATCH’ containing all the batch properties.
+## Then it empties the batch.
 func _flush() -> void:
 	if _batch_count == 0:
 		return

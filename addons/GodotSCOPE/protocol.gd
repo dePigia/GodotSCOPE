@@ -1,4 +1,4 @@
-## This script contains a set of parameters and functions that all the other scripts in the plugin can use
+## This script contains a set of parameters and functions that all the other scripts in the plugin can use.
 
 const CHANNEL: String = "debugger_pl"
 
@@ -24,7 +24,7 @@ const OPERATOR_LABELS: Array[String] = [
 const COLORS: Array[Color] = [Color("378ADD"), Color("BA7517"), Color("1D9E75"), Color("D4537E")]
 
 
-## Function when the alarm starts to compare the value and the limit
+## Function when the alarm starts to compare the value and the limit.
 static func compare(value: float, op: String, limit: float) -> bool:
     match op:
         "<":

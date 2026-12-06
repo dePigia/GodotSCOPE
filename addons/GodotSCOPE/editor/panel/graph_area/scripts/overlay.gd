@@ -1,7 +1,10 @@
 @tool
 extends Control
 
+## Script that makes the entire layer above the lanes work.
 
+
+## Signal that sends the mouse position for the cursor.
 signal scrubbed(ratio: float)
 
 
@@ -20,15 +23,34 @@ var _marker_nodes: Array[ColorRect] = []
 
 
 func _ready() -> void:
+    ## Connect the rezised signal from the control node to the _layout function .
     resized.connect(_layout)
     _layout()
 
 
+## Function called for each mouse event on the control.
+## Converts the horizontal position of the mouse into a value between 0 and 1 and outputs the scrubbed signal.
+func _gui_input(event: InputEvent) -> void:
+    var mouse_x: float = -1.0
+
+    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+        mouse_x = event.position.x
+    elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+        mouse_x = event.position.x
+
+    if mouse_x < 0.0 or size.x < 1.0:
+        return
+
+    scrubbed.emit(clampf(mouse_x / size.x, 0.0, 1.0))
+
+
+## Function that sets the cursor position and repositions it.
 func set_cursor(ratio: float) -> void:
     _cursor_ratio = ratio
     _layout()
 
 
+## Function that sets the alarm markers and repositions it.
 func set_markers(ratios: PackedFloat32Array, tips: PackedStringArray) -> void:
     _marker_ratios = ratios
 
@@ -52,20 +74,7 @@ func set_markers(ratios: PackedFloat32Array, tips: PackedStringArray) -> void:
     _layout()
 
 
-func _gui_input(event: InputEvent) -> void:
-    var mouse_x: float = -1.0
-
-    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-        mouse_x = event.position.x
-    elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
-        mouse_x = event.position.x
-
-    if mouse_x < 0.0 or size.x < 1.0:
-        return
-
-    scrubbed.emit(clampf(mouse_x / size.x, 0.0, 1.0))
-
-
+## Function that recalculates and redraws the position of the cursor and markers.
 func _layout() -> void:
     if _cursor_line == null:
         return
