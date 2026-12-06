@@ -21,7 +21,7 @@ GodotSCOPE is a Godot 4 plugin to monitor the properties of your nodes runtime w
 
 ### From Github Releases
 
-1. Download the lates [release](https://github.com/dePigia/GodotSCOPE/releases/latest)
+1. Download the latest [release](https://github.com/dePigia/GodotSCOPE/releases/latest)
 2. Extract the zip and move the `addons/GodotSCOPE` folder into your project's `addons/` folder
 
 ## Enabling the plugin
