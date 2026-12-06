@@ -94,7 +94,7 @@ When you are done, press **Continue**. The game resumes, the label goes back to 
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. Please open an [issue](https://github.com/dePigia/GodotSCOPE/issues). Code follows the [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html), with typed variables (so please use that).
+Bug reports, ideas and pull requests are welcome. Please open an [bug report](https://github.com/dePigia/GodotSCOPE/issues/new?template=bug_report.md). Code follows the [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html), with typed variables (so please use that).
 
 ## Credits
 
